@@ -1,0 +1,33 @@
+{
+    "name": "fintech-bank",
+    "version": "1.0.0",
+    "description": "A production-ready fintech banking platform with payment processing, wallets, escrow, and settlement.",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=18.0.0",
+        "npm": ">=9.0.0"
+    },
+    "scripts": {
+        "dev": "docker-compose up -d",
+        "dev:logs": "docker-compose logs -f",
+        "dev:down": "docker-compose down",
+        "dev:reset": "docker-compose down -v",
+        "build": "npm run build --workspaces",
+        "test": "npm run test --workspaces",
+        "lint": "eslint . --ext .ts,.js",
+        "format": "prettier --write .",
+        "type-check": "tsc --noEmit"
+    },
+    "workspaces": [
+        "services/*"
+    ],
+    "devDependencies": {
+        "@types/node": "^20.0.0",
+        "@typescript-eslint/eslint-plugin": "^6.0.0",
+        "@typescript-eslint/parser": "^6.0.0",
+        "eslint": "^8.40.0",
+        "prettier": "^3.0.0",
+        "typescript": "^5.0.0"
+    }
+}
