@@ -5,8 +5,9 @@ import dotenv from "dotenv";
 import logger from "./utils/logger";
 import { requestIdMiddleware } from "./middleware/request-id";
 import { errorHandler } from "./middleware/error-handler";
-import { UserController } from "./controllers/user.controller";
 import { testDatabaseConnection } from "./db/connection";
+import authRoutes from "./routes/auth.routes";
+import userRoutes from "./routes/user.routes";
 
 dotenv.config();
 
@@ -30,39 +31,9 @@ app.get("/health", async (req: Request, res: Response) => {
   });
 });
 
-// Auth routes
-app.post("/auth/register", UserController.register);
-app.post("/auth/login", UserController.login);
-
-// Protected routes (require user ID from gateway)
-app.get("/profile", (req: Request, res: Response, next) => {
-  // Check if user was passed from API Gateway
-  if (!req.user?.user_id && !req.headers["x-user-id"]) {
-    return res.status(401).json({
-      error: "Missing user context",
-      code: "NO_USER_CONTEXT",
-    });
-  }
-
-  // Set user from header if not in req.user
-  if (!req.user?.user_id && req.headers["x-user-id"]) {
-    req.user = { user_id: req.headers["x-user-id"] as string };
-  }
-
-  UserController.getProfile(req, res, next);
-});
-
-app.post("/kyc/verify", (req: Request, res: Response, next) => {
-  if (!req.user?.user_id && !req.headers["x-user-id"]) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-
-  if (!req.user?.user_id && req.headers["x-user-id"]) {
-    req.user = { user_id: req.headers["x-user-id"] as string };
-  }
-
-  UserController.verifyKYC(req, res, next);
-});
+// Routes
+app.use("/auth", authRoutes);
+app.use("/user", userRoutes);
 
 // Error handling
 app.use(errorHandler);

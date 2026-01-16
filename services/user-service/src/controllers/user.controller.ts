@@ -163,4 +163,152 @@ export class UserController {
       next(error);
     }
   }
+
+  /**
+   * Request OTP: POST /auth/request-otp
+   * Body: { email }
+   * Response: { success, message }
+   */
+  static async requestOTP(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { email } = req.body;
+
+      // Validate input
+      const schema = Joi.object({
+        email: Joi.string().email().required(),
+      });
+
+      const { error } = schema.validate({ email });
+
+      if (error) {
+        return res.status(400).json({
+          error: error.details[0].message,
+          code: "VALIDATION_ERROR",
+        });
+      }
+
+      // Request OTP
+      const result = await UserService.requestOTP(email);
+
+      res.status(200).json({
+        success: true,
+        message: "OTP sent to your email",
+        ...result,
+      });
+    } catch (error: any) {
+      logger.error("Request OTP endpoint error", { error: error.message });
+      next(error);
+    }
+  }
+
+  /**
+   * Verify OTP: POST /auth/verify-otp
+   * Body: { email, otp }
+   * Response: { token, user }
+   */
+  static async verifyOTP(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { email, otp } = req.body;
+
+      // Validate input
+      const schema = Joi.object({
+        email: Joi.string().email().required(),
+        otp: Joi.string().length(6).required(),
+      });
+
+      const { error } = schema.validate({ email, otp });
+
+      if (error) {
+        return res.status(400).json({
+          error: error.details[0].message,
+          code: "VALIDATION_ERROR",
+        });
+      }
+
+      // Verify OTP
+      const result = await UserService.verifyOTP(email, otp);
+
+      res.status(200).json({
+        success: true,
+        ...result,
+      });
+    } catch (error: any) {
+      logger.error("Verify OTP endpoint error", { error: error.message });
+      next(error);
+    }
+  }
+
+  /**
+   * Update Profile: PUT /profile
+   * Requires authentication
+   */
+  static async updateProfile(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.user_id;
+      const { firstName, lastName, phone } = req.body;
+
+      if (!userId) {
+        return res.status(401).json({
+          error: "Unauthorized",
+          code: "UNAUTHORIZED",
+        });
+      }
+
+      const schema = Joi.object({
+        firstName: Joi.string().optional(),
+        lastName: Joi.string().optional(),
+        phone: Joi.string().optional(),
+      });
+
+      const { error } = schema.validate({ firstName, lastName, phone });
+
+      if (error) {
+        return res.status(400).json({
+          error: error.details[0].message,
+          code: "VALIDATION_ERROR",
+        });
+      }
+
+      const user = await UserService.updateProfile(userId, {
+        firstName,
+        lastName,
+        phone,
+      });
+
+      res.status(200).json({
+        success: true,
+        user,
+      });
+    } catch (error: any) {
+      logger.error("Update profile endpoint error", { error: error.message });
+      next(error);
+    }
+  }
+
+  /**
+   * Get KYC Status: GET /kyc/status
+   * Requires authentication
+   */
+  static async getKYCStatus(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.user_id;
+
+      if (!userId) {
+        return res.status(401).json({
+          error: "Unauthorized",
+          code: "UNAUTHORIZED",
+        });
+      }
+
+      const status = await UserService.getKYCStatus(userId);
+
+      res.status(200).json({
+        success: true,
+        ...status,
+      });
+    } catch (error: any) {
+      logger.error("Get KYC status endpoint error", { error: error.message });
+      next(error);
+    }
+  }
 }
