@@ -38,13 +38,14 @@ export class UserController {
           code: "VALIDATION_ERROR",
         });
       }
+      // registering
 
       // Register user
       const user = await UserService.register(
         email,
         password,
         firstName,
-        lastName
+        lastName,
       );
 
       res.status(201).json({
@@ -151,7 +152,7 @@ export class UserController {
       const result = await UserService.verifyKYC(
         userId,
         documentUrl,
-        documentId
+        documentId,
       );
 
       res.status(200).json({
