@@ -110,7 +110,7 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
  * - Load balancers
  * - Monitoring systems
  */
-app.get('/health', async (_req: Request, res: Response) => {
+app.get("/health", async (_req: Request, res: Response) => {
   try {
     // Quick database query to verify connectivity
     const result = await pool.query("SELECT 1 as ok");
@@ -137,7 +137,7 @@ app.get('/health', async (_req: Request, res: Response) => {
  *
  * Returns 200 only when service is ready to accept traffic
  */
-app.get('/ready', async (_req: Request, res: Response) => {
+app.get("/ready", async (_req: Request, res: Response) => {
   try {
     await pool.query("SELECT 1");
     res.status(200).json({ ready: true });
@@ -183,16 +183,16 @@ app.use((_req: Request, res: Response) => {
 /**
  * Global error handler
  * Catches errors from routes and middleware
- * 
+ *
  * Should be last middleware
  */
 app.use((error: any, req: Request, res: Response, _next: NextFunction) => {
-  console.error('❌ [Error Handler]', error);
+  console.error("❌ [Error Handler]", error);
 
   res.status(error.statusCode || 500).json({
     statusCode: error.statusCode || 500,
-    message: error.message || 'Internal server error',
-    code: error.code || 'INTERNAL_ERROR',
+    message: error.message || "Internal server error",
+    code: error.code || "INTERNAL_ERROR",
     requestId: req.requestId,
   });
 });

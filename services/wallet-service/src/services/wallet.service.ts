@@ -9,7 +9,7 @@
  * 3. Correct math (DECIMAL precision, no floating point errors)
  */
 
-import { Pool } from 'pg';
+import { Pool } from "pg";
 import { v4 as uuidv4 } from "uuid";
 import { ExchangeRateService } from "../utils/exchange-rate";
 
